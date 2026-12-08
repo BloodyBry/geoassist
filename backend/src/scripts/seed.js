@@ -4,6 +4,7 @@ import bcrypt from "bcrypt";
 
 import { connectDB } from "../config/db.js";
 import Utilisateur from "../models/utilisateur.model.js";
+import Secteur from "../models/secteur.model.js";
 
 const comptes = [
   {
@@ -28,6 +29,24 @@ const comptes = [
   },
 ];
 
+const secteurs = [
+  {
+    code: "CENTRE",
+    libelle: "Secteur Centre",
+    actif: true,
+  },
+  {
+    code: "NORD",
+    libelle: "Secteur Nord",
+    actif: true,
+  },
+  {
+    code: "SUD",
+    libelle: "Secteur Sud",
+    actif: false,
+  },
+];
+
 async function seed() {
   try {
     const motDePasse = process.env.SEED_PASSWORD;
@@ -38,8 +57,11 @@ async function seed() {
 
     await connectDB();
 
+    // Attend la création des index uniques.
     await Utilisateur.init();
+    await Secteur.init();
 
+    // Crée uniquement les comptes absents.
     for (const compte of comptes) {
       const utilisateurExistant = await Utilisateur.findOne({
         email: compte.email,
@@ -62,7 +84,18 @@ async function seed() {
       console.log(`Compte créé : ${compte.email}`);
     }
 
-    console.log("Initialisation des comptes terminée");
+    // Crée les secteurs absents et conserve ceux déjà présents.
+    for (const secteur of secteurs) {
+      await Secteur.updateOne(
+        { code: secteur.code },
+        { $setOnInsert: secteur },
+        { upsert: true, runValidators: true }
+      );
+
+      console.log(`Secteur prêt : ${secteur.code}`);
+    }
+
+    console.log("Initialisation des comptes et des secteurs terminée");
   } catch (error) {
     console.error("Erreur d'initialisation :", error.message);
     process.exitCode = 1;

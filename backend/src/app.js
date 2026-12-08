@@ -4,6 +4,10 @@ import cors from "cors";
 import authRoutes from "./routes/auth.routes.js";
 import { errorHandler } from "./middlewares/error.middleware.js";
 
+import siteRoutes from "./routes/site.routes.js";
+
+import secteurRoutes from "./routes/secteur.routes.js";
+
 const app = express();
 
 app.use(cors({
@@ -19,6 +23,10 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+
+app.use("/api/sites", siteRoutes);
+
+app.use("/api/secteurs", secteurRoutes);
 
 app.use((req, res) => {
   res.status(404).json({
