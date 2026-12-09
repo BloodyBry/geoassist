@@ -54,3 +54,53 @@ export async function createIntervention(clientId, data) {
     ],
   });
 }
+
+function filtreUtilisateur(utilisateur) {
+  if (utilisateur.role === "client") {
+    return { clientId: utilisateur.id };
+  }
+
+  return { technicienId: utilisateur.id };
+}
+
+export async function listInterventions(utilisateur, filtres) {
+  const filtre = filtreUtilisateur(utilisateur);
+
+  if (filtres.statut !== undefined) {
+    filtre.statut = filtres.statut;
+  }
+
+  if (filtres.secteurId !== undefined) {
+    filtre.secteurId = filtres.secteurId;
+  }
+
+  return Intervention.find(filtre)
+    .select(
+      "titre statut siteId secteurId technicienId " +
+      "localisation dateCreation dateCloture"
+    )
+    .populate("siteId", "nom adresse")
+    .populate("secteurId", "code libelle actif")
+    .populate("technicienId", "nom")
+    .sort({ dateCreation: -1, _id: -1 });
+}
+
+export async function getIntervention(utilisateur, id) {
+  const intervention = await Intervention.findOne({
+    _id: id,
+    ...filtreUtilisateur(utilisateur),
+  })
+    .populate("siteId", "nom adresse")
+    .populate("secteurId", "code libelle actif")
+    .populate("technicienId", "nom")
+    .populate("notes.auteurId", "nom role")
+    .populate("historique.acteurId", "nom role");
+
+  if (!intervention) {
+    const error = new Error("Intervention introuvable");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  return intervention;
+}

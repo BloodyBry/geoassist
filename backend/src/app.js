@@ -10,6 +10,8 @@ import secteurRoutes from "./routes/secteur.routes.js";
 
 import interventionRoutes from "./routes/intervention.routes.js";
 
+import technicienRoutes from "./routes/technicien.routes.js";
+
 const app = express();
 
 app.use(cors({
@@ -31,6 +33,8 @@ app.use("/api/sites", siteRoutes);
 app.use("/api/secteurs", secteurRoutes);
 
 app.use("/api/interventions", interventionRoutes);
+
+app.use("/api/techniciens", technicienRoutes);
 
 app.use((req, res) => {
   res.status(404).json({

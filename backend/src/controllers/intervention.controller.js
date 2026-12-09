@@ -1,9 +1,13 @@
 import {
   createIntervention,
+  listInterventions,
+  getIntervention,
 } from "../services/intervention.service.js";
 
 import {
   createInterventionSchema,
+  listInterventionsSchema,
+  interventionParamsSchema,
 } from "../validators/intervention.validator.js";
 
 export async function createInterventionController(req, res) {
@@ -24,4 +28,40 @@ export async function createInterventionController(req, res) {
   );
 
   res.status(201).json({ intervention });
+}
+
+export async function listInterventionsController(req, res) {
+  const { error, value } = listInterventionsSchema.validate(
+    req.query
+  );
+
+  if (error) {
+    return res.status(400).json({
+      message: "Les filtres sont invalides",
+      detail: error.details[0].message,
+    });
+  }
+
+  const interventions = await listInterventions(req.user, value);
+
+  res.status(200).json({ interventions });
+}
+
+export async function getInterventionController(req, res) {
+  const { error, value } = interventionParamsSchema.validate(
+    req.params
+  );
+
+  if (error) {
+    return res.status(400).json({
+      message: "L'identifiant de l'intervention est invalide",
+    });
+  }
+
+  const intervention = await getIntervention(
+    req.user,
+    value.id
+  );
+
+  res.status(200).json({ intervention });
 }
