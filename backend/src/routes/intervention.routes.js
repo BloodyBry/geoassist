@@ -4,6 +4,7 @@ import {
   createInterventionController,
   listInterventionsController,
   getInterventionController,
+  searchNearbyInterventionsController,
 } from "../controllers/intervention.controller.js";
 
 import { requireAuth } from "../middlewares/auth.middleware.js";
@@ -17,6 +18,12 @@ router.use(
 );
 
 router.get("/", listInterventionsController);
+
+router.get(
+  "/proches",
+  requireRole("technicien"),
+  searchNearbyInterventionsController
+);
 
 router.get("/:id", getInterventionController);
 

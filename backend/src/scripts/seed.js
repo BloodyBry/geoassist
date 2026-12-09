@@ -5,6 +5,7 @@ import bcrypt from "bcrypt";
 import { connectDB } from "../config/db.js";
 import Utilisateur from "../models/utilisateur.model.js";
 import Secteur from "../models/secteur.model.js";
+import { seedDemo } from "./seed-demo.js";
 
 const comptes = [
   {
@@ -57,11 +58,10 @@ async function seed() {
 
     await connectDB();
 
-    // Attend la création des index uniques.
     await Utilisateur.init();
     await Secteur.init();
 
-    // Crée uniquement les comptes absents.
+    // 1. Initialiser les comptes.
     for (const compte of comptes) {
       const utilisateurExistant = await Utilisateur.findOne({
         email: compte.email,
@@ -84,7 +84,7 @@ async function seed() {
       console.log(`Compte créé : ${compte.email}`);
     }
 
-    // Crée les secteurs absents et conserve ceux déjà présents.
+    // 2. Initialiser les secteurs.
     for (const secteur of secteurs) {
       await Secteur.updateOne(
         { code: secteur.code },
@@ -95,11 +95,15 @@ async function seed() {
       console.log(`Secteur prêt : ${secteur.code}`);
     }
 
-    console.log("Initialisation des comptes et des secteurs terminée");
+    // 3. Attendre la fin de l'initialisation des sites et interventions.
+    await seedDemo();
+
+    console.log("Initialisation des données terminée");
   } catch (error) {
     console.error("Erreur d'initialisation :", error.message);
     process.exitCode = 1;
   } finally {
+    // 4. Fermer la connexion après toutes les opérations.
     await mongoose.disconnect();
   }
 }

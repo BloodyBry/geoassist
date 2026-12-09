@@ -104,3 +104,103 @@ export async function getIntervention(utilisateur, id) {
 
   return intervention;
 }
+
+function conflictError(message) {
+  const error = new Error(message);
+  error.statusCode = 409;
+  return error;
+}
+
+export async function checkTechnicienEligibility(technicien) {
+  if (!technicien.disponible) {
+    throw conflictError("Vous devez être disponible");
+  }
+
+  if (!technicien.localisation || !technicien.datePosition) {
+    throw conflictError("Vous devez enregistrer votre position");
+  }
+
+  const missionActive = await Intervention.exists({
+    technicienId: technicien.id,
+    statut: { $in: ["affectee", "en_cours"] },
+  });
+
+  if (missionActive) {
+    throw conflictError("Vous avez déjà une mission active");
+  }
+}
+
+export async function searchNearbyInterventions(
+  technicien,
+  rayon
+) {
+  await checkTechnicienEligibility(technicien);
+
+  // Attend notamment la création de l'index géospatial.
+  await Intervention.init();
+
+  return Intervention.aggregate([
+    {
+      $geoNear: {
+        near: {
+          type: "Point",
+          coordinates: [...technicien.localisation.coordinates],
+        },
+        key: "localisation",
+        distanceField: "distanceMetres",
+        maxDistance: rayon * 1000,
+        spherical: true,
+        query: {
+          statut: "a_prendre_en_charge",
+          technicienId: null,
+        },
+      },
+    },
+
+    {
+      $limit: 5,
+    },
+
+    {
+      $lookup: {
+        from: "sites",
+        localField: "siteId",
+        foreignField: "_id",
+        as: "site",
+      },
+    },
+
+    {
+      $unwind: "$site",
+    },
+
+    {
+      $lookup: {
+        from: "secteurs",
+        localField: "secteurId",
+        foreignField: "_id",
+        as: "secteur",
+      },
+    },
+
+    {
+      $unwind: "$secteur",
+    },
+
+    {
+      $project: {
+        _id: 1,
+        titre: 1,
+        localisation: 1,
+        nomSite: "$site.nom",
+        secteur: {
+          code: "$secteur.code",
+          libelle: "$secteur.libelle",
+        },
+        distanceKm: {
+          $divide: ["$distanceMetres", 1000],
+        },
+      },
+    },
+  ]);
+}

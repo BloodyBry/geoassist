@@ -21,3 +21,7 @@ export const listInterventionsSchema = Joi.object({
 export const interventionParamsSchema = Joi.object({
   id: Joi.string().hex().length(24).required(),
 }).unknown(false);
+
+export const nearbyInterventionsSchema = Joi.object({
+  rayon: Joi.number().min(0.1).max(50).required(),
+}).unknown(false);

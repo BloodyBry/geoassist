@@ -2,12 +2,14 @@ import {
   createIntervention,
   listInterventions,
   getIntervention,
+  searchNearbyInterventions,
 } from "../services/intervention.service.js";
 
 import {
   createInterventionSchema,
   listInterventionsSchema,
   interventionParamsSchema,
+  nearbyInterventionsSchema,
 } from "../validators/intervention.validator.js";
 
 export async function createInterventionController(req, res) {
@@ -64,4 +66,26 @@ export async function getInterventionController(req, res) {
   );
 
   res.status(200).json({ intervention });
+}
+
+export async function searchNearbyInterventionsController(
+  req,
+  res
+) {
+  const { error, value } = nearbyInterventionsSchema.validate(
+    req.query
+  );
+
+  if (error) {
+    return res.status(400).json({
+      message: "Le rayon doit être compris entre 0,1 et 50 km",
+    });
+  }
+
+  const interventions = await searchNearbyInterventions(
+    req.user,
+    value.rayon
+  );
+
+  res.status(200).json({ interventions });
 }
