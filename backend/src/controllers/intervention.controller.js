@@ -3,6 +3,8 @@ import {
   listInterventions,
   getIntervention,
   searchNearbyInterventions,
+  assignIntervention,
+  updateInterventionStatus,
 } from "../services/intervention.service.js";
 
 import {
@@ -10,6 +12,7 @@ import {
   listInterventionsSchema,
   interventionParamsSchema,
   nearbyInterventionsSchema,
+  updateStatutSchema,
 } from "../validators/intervention.validator.js";
 
 export async function createInterventionController(req, res) {
@@ -88,4 +91,61 @@ export async function searchNearbyInterventionsController(
   );
 
   res.status(200).json({ interventions });
+}
+
+export async function assignInterventionController(req, res) {
+  const params = interventionParamsSchema.validate(req.params);
+
+  if (params.error) {
+    return res.status(400).json({
+      message: "L'identifiant de l'intervention est invalide",
+    });
+  }
+
+  const body = nearbyInterventionsSchema.validate(
+    req.body ?? {}
+  );
+
+  if (body.error) {
+    return res.status(400).json({
+      message: "Le rayon doit être compris entre 0,1 et 50 km",
+    });
+  }
+
+  const intervention = await assignIntervention(
+    req.user,
+    params.value.id,
+    body.value.rayon
+  );
+
+  res.status(200).json({ intervention });
+}
+
+export async function updateInterventionStatusController(
+  req,
+  res
+) {
+  const params = interventionParamsSchema.validate(req.params);
+
+  if (params.error) {
+    return res.status(400).json({
+      message: "L'identifiant de l'intervention est invalide",
+    });
+  }
+
+  const body = updateStatutSchema.validate(req.body ?? {});
+
+  if (body.error) {
+    return res.status(400).json({
+      message: "Le statut doit être en_cours ou terminee",
+    });
+  }
+
+  const intervention = await updateInterventionStatus(
+    req.user.id,
+    params.value.id,
+    body.value.statut
+  );
+
+  res.status(200).json({ intervention });
 }

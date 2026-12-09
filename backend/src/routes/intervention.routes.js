@@ -5,6 +5,8 @@ import {
   listInterventionsController,
   getInterventionController,
   searchNearbyInterventionsController,
+  assignInterventionController,
+  updateInterventionStatusController,
 } from "../controllers/intervention.controller.js";
 
 import { requireAuth } from "../middlewares/auth.middleware.js";
@@ -31,6 +33,18 @@ router.post(
   "/",
   requireRole("client"),
   createInterventionController
+);
+
+router.patch(
+  "/:id/prise-en-charge",
+  requireRole("technicien"),
+  assignInterventionController
+);
+
+router.patch(
+  "/:id/statut",
+  requireRole("technicien"),
+  updateInterventionStatusController
 );
 
 export default router;

@@ -25,3 +25,9 @@ export const interventionParamsSchema = Joi.object({
 export const nearbyInterventionsSchema = Joi.object({
   rayon: Joi.number().min(0.1).max(50).required(),
 }).unknown(false);
+
+export const updateStatutSchema = Joi.object({
+  statut: Joi.string()
+    .valid("en_cours", "terminee")
+    .required(),
+}).unknown(false);

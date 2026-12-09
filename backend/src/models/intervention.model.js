@@ -128,6 +128,18 @@ const interventionSchema = new mongoose.Schema({
 
 interventionSchema.index({ localisation: "2dsphere" });
 
+interventionSchema.index(
+  { technicienId: 1 },
+  {
+    name: "unique_active_mission_per_technician",
+    unique: true,
+    partialFilterExpression: {
+      technicienId: { $type: "objectId" },
+      statut: { $in: ["affectee", "en_cours"] },
+    },
+  }
+);
+
 const Intervention = mongoose.model(
   "Intervention",
   interventionSchema,
