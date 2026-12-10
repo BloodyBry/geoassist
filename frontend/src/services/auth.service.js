@@ -37,3 +37,36 @@ export async function login(email, motDePasse) {
 
   return data;
 }
+
+export async function getMe(token) {
+  let response;
+
+  try {
+    response = await fetch(`${API_URL}/auth/me`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+  } catch {
+    throw new Error(
+      "Le service est indisponible. Réessayez dans un instant."
+    );
+  }
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    const error = new Error(
+      data.message || "Impossible de vérifier votre session."
+    );
+
+    error.status = response.status;
+    throw error;
+  }
+
+  if (!data.user || !["client", "technicien"].includes(data.user.role)) {
+    throw new Error("La vérification de votre session a échoué.");
+  }
+
+  return data.user;
+}
