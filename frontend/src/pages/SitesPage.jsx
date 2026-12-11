@@ -2,11 +2,15 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { getSites } from "../services/site.service.js";
 
+import SiteForm from "../components/sites/SiteForm.jsx";
+
 export default function SitesPage({ token, onLogout }) {
   const [sites, setSites] = useState([]);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState("");
   const [tentative, setTentative] = useState(0);
+  const [afficherFormulaire, setAfficherFormulaire] = useState(false);
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
     let actif = true;
@@ -45,6 +49,12 @@ export default function SitesPage({ token, onLogout }) {
     setErreur("");
     setChargement(true);
     setTentative((valeur) => valeur + 1);
+  }
+
+  function handleSiteCreated() {
+    setAfficherFormulaire(false);
+    setMessage("Le site a été créé avec succès.");
+    reessayer();
   }
 
   return (
@@ -105,6 +115,39 @@ export default function SitesPage({ token, onLogout }) {
             </span>
           )}
         </div>
+
+          <div className="mb-6 flex justify-end">
+            {!afficherFormulaire && (
+                <button
+                type="button"
+                onClick={() => {
+                    setMessage("");
+                    setAfficherFormulaire(true);
+                }}
+                className="cursor-pointer rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+                >
+                Nouveau site
+                </button>
+            )}
+            </div>
+
+            {message && (
+            <p
+                role="status"
+                className="mb-6 rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800"
+            >
+                {message}
+            </p>
+            )}
+
+            {afficherFormulaire && (
+            <SiteForm
+                token={token}
+                onCreated={handleSiteCreated}
+                onCancel={() => setAfficherFormulaire(false)}
+                onLogout={onLogout}
+            />
+            )}
 
         {chargement ? (
           <p role="status" className="py-8 text-sm text-slate-600">

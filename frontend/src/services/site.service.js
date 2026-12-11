@@ -33,3 +33,41 @@ export async function getSites(token) {
 
   return data.sites;
 }
+
+export async function createSite(token, siteData) {
+  let response;
+
+  try {
+    response = await fetch(`${API_URL}/sites`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(siteData),
+    });
+  } catch {
+    throw new Error(
+      "Impossible de confirmer la création du site. Vérifiez votre liste avant de réessayer."
+    );
+  }
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    const error = new Error(
+      data.message || "La création du site a échoué."
+    );
+
+    error.status = response.status;
+    throw error;
+  }
+
+  if (!data.site?._id) {
+    throw new Error(
+      "La réponse de création est incomplète. Vérifiez votre liste de sites."
+    );
+  }
+
+  return data.site;
+}
