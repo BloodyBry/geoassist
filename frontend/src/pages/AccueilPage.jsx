@@ -1,3 +1,5 @@
+import { Link } from "react-router";
+
 export default function AccueilPage({ user, onLogout }) {
   const role = user.role === "client" ? "Client" : "Technicien";
 
@@ -19,6 +21,17 @@ export default function AccueilPage({ user, onLogout }) {
         <p className="mt-6 text-sm text-slate-600">
           {user.email}
         </p>
+
+        {user.role === "client" && (
+            <div className="mt-6">
+                <Link
+                to="/client/sites"
+                className="inline-flex rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                >
+                Mes sites
+                </Link>
+            </div>
+            )}
 
         <button
           type="button"
