@@ -1,46 +1,57 @@
 import { Link } from "react-router";
 
 export default function AccueilPage({ user, onLogout }) {
-  const role = user.role === "client" ? "Client" : "Technicien";
+  const estClient = user?.role === "client";
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
-      <section className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <p className="mb-2 text-sm font-semibold text-indigo-600">
-          GeoAssist · Espace {role}
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
+      <main className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+        <p className="text-sm font-medium text-indigo-600">
+          GeoAssist
         </p>
 
-        <h1 className="text-xl font-semibold text-slate-900">
-          Bienvenue, {user.nom}
+        <h1 className="mt-3 text-2xl font-bold text-slate-900">
+          Bienvenue, {user?.nom}
         </h1>
 
-        <p className="mt-2 text-sm text-slate-500">
-          Vous êtes connecté à votre compte.
+        <p className="mt-2 text-sm text-slate-600">
+          Vous êtes connecté à votre espace{" "}
+          {estClient ? "client" : "technicien"}.
         </p>
 
-        <p className="mt-6 text-sm text-slate-600">
-          {user.email}
-        </p>
+        <div className="mt-6 rounded-lg bg-slate-50 p-4">
+          <p className="text-sm font-medium text-slate-900">
+            {user?.nom}
+          </p>
 
-        {user.role === "client" && (
-            <div className="mt-6">
-                <Link
-                to="/client/sites"
-                className="inline-flex rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-                >
-                Mes sites
-                </Link>
-            </div>
-            )}
+          <p className="mt-1 break-words text-sm text-slate-500">
+            {user?.email}
+          </p>
+
+          <span className="mt-3 inline-block rounded-full bg-indigo-100 px-3 py-1 text-xs font-medium text-indigo-700">
+            {estClient ? "Client" : "Technicien"}
+          </span>
+        </div>
+
+        {estClient && (
+          <div className="mt-6">
+            <Link
+              to="/client/sites"
+              className="block rounded-md bg-indigo-600 px-4 py-3 text-center text-sm font-medium text-white hover:bg-indigo-700"
+            >
+              Mes sites
+            </Link>
+          </div>
+        )}
 
         <button
           type="button"
           onClick={onLogout}
-          className="mt-6 h-10 cursor-pointer rounded-md border border-slate-300 bg-white px-4 text-sm font-medium text-slate-900 shadow-sm hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+          className="mt-4 w-full cursor-pointer rounded-md border border-slate-300 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
         >
           Se déconnecter
         </button>
-      </section>
-    </main>
+      </main>
+    </div>
   );
 }

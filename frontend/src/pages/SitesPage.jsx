@@ -1,14 +1,16 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { getSites } from "../services/site.service.js";
 
+import ClientHeader from "../components/layout/ClientHeader.jsx";
 import SiteForm from "../components/sites/SiteForm.jsx";
+import { getSites } from "../services/site.service.js";
 
 export default function SitesPage({ token, onLogout }) {
   const [sites, setSites] = useState([]);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState("");
   const [tentative, setTentative] = useState(0);
+
   const [afficherFormulaire, setAfficherFormulaire] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -30,7 +32,7 @@ export default function SitesPage({ token, onLogout }) {
           return;
         }
 
-        setErreur(error.message);
+        setErreur(error.message || "Impossible de charger vos sites.");
       } finally {
         if (actif) {
           setChargement(false);
@@ -51,110 +53,81 @@ export default function SitesPage({ token, onLogout }) {
     setTentative((valeur) => valeur + 1);
   }
 
+  function ouvrirFormulaire() {
+    setMessage("");
+    setAfficherFormulaire(true);
+  }
+
   function handleSiteCreated() {
     setAfficherFormulaire(false);
-    setMessage("Le site a été créé avec succès.");
+    setMessage("Votre site a bien été créé.");
     reessayer();
   }
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
-          <Link
-            to="/client"
-            className="text-xl font-bold tracking-tight text-slate-900"
-          >
-            GeoAssist
-          </Link>
-
-          <nav
-            aria-label="Navigation client"
-            className="flex items-center gap-5 text-sm"
-          >
-            <Link
-              to="/client"
-              className="text-slate-600 hover:text-indigo-600"
-            >
-              Accueil
-            </Link>
-
-            <span
-              aria-current="page"
-              className="font-medium text-indigo-600"
-            >
-              Mes sites
-            </span>
-          </nav>
-
-          <button
-            type="button"
-            onClick={onLogout}
-            className="cursor-pointer rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-          >
-            Se déconnecter
-          </button>
-        </div>
-      </header>
+      <ClientHeader onLogout={onLogout} />
 
       <main className="mx-auto max-w-6xl px-4 py-8">
-        <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">
-              Mes sites
-            </h1>
+            <div className="flex items-center gap-3">
+              <h1 className="text-2xl font-bold text-slate-900">
+                Mes sites
+              </h1>
 
-            <p className="mt-2 text-sm text-slate-500">
-              Retrouvez les sites associés à votre compte.
+              {!chargement && !erreur && (
+                <span className="rounded-full bg-indigo-100 px-3 py-1 text-sm font-medium text-indigo-700">
+                  {sites.length}
+                </span>
+              )}
+            </div>
+
+            <p className="mt-2 text-sm text-slate-600">
+              Consultez vos sites et ajoutez leurs emplacements sur la carte.
             </p>
           </div>
 
-          {!chargement && !erreur && (
-            <span className="rounded-full bg-indigo-50 px-3 py-1 text-sm font-medium text-indigo-700">
-              {sites.length} site{sites.length > 1 ? "s" : ""}
-            </span>
+          {!afficherFormulaire && (
+            <button
+              type="button"
+              onClick={ouvrirFormulaire}
+              className="cursor-pointer rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+            >
+              Nouveau site
+            </button>
           )}
         </div>
 
-          <div className="mb-6 flex justify-end">
-            {!afficherFormulaire && (
-                <button
-                type="button"
-                onClick={() => {
-                    setMessage("");
-                    setAfficherFormulaire(true);
-                }}
-                className="cursor-pointer rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-                >
-                Nouveau site
-                </button>
-            )}
-            </div>
+        {message && (
+          <div
+            role="status"
+            className="mb-6 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800"
+          >
+            {message}
+          </div>
+        )}
 
-            {message && (
-            <p
-                role="status"
-                className="mb-6 rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800"
-            >
-                {message}
-            </p>
-            )}
-
-            {afficherFormulaire && (
+        {afficherFormulaire && (
+          <div className="mb-8">
             <SiteForm
-                token={token}
-                onCreated={handleSiteCreated}
-                onCancel={() => setAfficherFormulaire(false)}
-                onLogout={onLogout}
+              token={token}
+              onCreated={handleSiteCreated}
+              onCancel={() => setAfficherFormulaire(false)}
+              onLogout={onLogout}
             />
-            )}
+          </div>
+        )}
 
         {chargement ? (
-          <p role="status" className="py-8 text-sm text-slate-600">
+          <div
+            role="status"
+            className="rounded-xl border border-slate-200 bg-white p-8 text-center text-slate-600"
+          >
             Chargement de vos sites…
-          </p>
+          </div>
         ) : erreur ? (
-          <section
+          <div
             role="alert"
             className="rounded-xl border border-red-200 bg-red-50 p-6"
           >
@@ -163,25 +136,35 @@ export default function SitesPage({ token, onLogout }) {
             <button
               type="button"
               onClick={reessayer}
-              className="mt-4 cursor-pointer rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              className="mt-4 cursor-pointer rounded-md border border-red-300 bg-white px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100"
             >
               Réessayer
             </button>
-          </section>
+          </div>
         ) : sites.length === 0 ? (
-          <section className="rounded-xl border border-slate-200 bg-white px-6 py-12 text-center">
-            <h2 className="font-semibold text-slate-900">
-              Aucun site enregistré
+          <div className="rounded-xl border border-slate-200 bg-white p-10 text-center">
+            <h2 className="text-lg font-semibold text-slate-900">
+              Aucun site pour le moment
             </h2>
 
-            <p className="mt-2 text-sm text-slate-500">
-              Vos sites apparaîtront ici une fois créés.
+            <p className="mt-2 text-sm text-slate-600">
+              Ajoutez votre premier site pour pouvoir signaler une panne.
             </p>
-          </section>
+
+            {!afficherFormulaire && (
+              <button
+                type="button"
+                onClick={ouvrirFormulaire}
+                className="mt-5 cursor-pointer rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+              >
+                Ajouter mon premier site
+              </button>
+            )}
+          </div>
         ) : (
-          <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[560px] text-left text-sm">
+              <table className="w-full text-left text-sm">
                 <caption className="sr-only">
                   Liste des sites du client connecté
                 </caption>
@@ -191,11 +174,17 @@ export default function SitesPage({ token, onLogout }) {
                     <th scope="col" className="px-6 py-4 font-medium">
                       Nom
                     </th>
+
                     <th scope="col" className="px-6 py-4 font-medium">
                       Adresse
                     </th>
+
                     <th scope="col" className="px-6 py-4 font-medium">
                       Secteur
+                    </th>
+
+                    <th scope="col" className="px-6 py-4 font-medium">
+                      Actions
                     </th>
                   </tr>
                 </thead>
@@ -212,14 +201,34 @@ export default function SitesPage({ token, onLogout }) {
                       </td>
 
                       <td className="px-6 py-4">
-                        <p className="text-slate-700">
-                          {site.secteurId?.libelle ||
-                            "Secteur indisponible"}
-                        </p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-slate-700">
+                            {site.secteurId?.libelle || "Secteur indisponible"}
+                          </span>
 
-                        {site.secteurId?.actif === false && (
-                          <span className="mt-1 inline-block rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-500">
-                            Inactif
+                          {site.secteurId?.actif === false && (
+                            <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-medium text-slate-500">
+                              Inactif
+                            </span>
+                          )}
+                        </div>
+                      </td>
+
+                      <td className="px-6 py-4">
+                        {site.secteurId?.actif === true ? (
+                          <Link
+                            to={`/client/interventions/nouvelle?siteId=${site._id}`}
+                            className="font-medium text-indigo-600 hover:underline"
+                            aria-label={`Signaler une panne pour ${site.nom}`}
+                          >
+                            Signaler une panne
+                          </Link>
+                        ) : (
+                          <span
+                            className="text-slate-400"
+                            title="Les nouveaux signalements nécessitent un secteur actif."
+                          >
+                            Indisponible
                           </span>
                         )}
                       </td>
@@ -228,7 +237,7 @@ export default function SitesPage({ token, onLogout }) {
                 </tbody>
               </table>
             </div>
-          </section>
+          </div>
         )}
       </main>
     </div>

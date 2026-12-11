@@ -8,6 +8,12 @@ import { getMe } from "./services/auth.service.js";
 
 import SitesPage from "./pages/SitesPage.jsx";
 
+import NouvelleInterventionPage from "./pages/NouvelleInterventionPage.jsx";
+
+import InterventionsPage from "./pages/InterventionsPage.jsx";
+
+import DetailInterventionPage from "./pages/DetailInterventionPage.jsx";
+
 const TOKEN_KEY = "geoassist_token";
 
 function getDelaiExpiration(token) {
@@ -167,6 +173,7 @@ export default function App() {
           <ProtectedRoute session={session} role="client">
             <AccueilPage
               user={session?.user}
+              token={session?.token}
               onLogout={handleLogout}
             />
           </ProtectedRoute>
@@ -190,6 +197,42 @@ export default function App() {
         element={
           <ProtectedRoute session={session} role="client">
             <SitesPage
+              token={session?.token}
+              onLogout={handleLogout}
+            />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/client/interventions/nouvelle"
+        element={
+          <ProtectedRoute session={session} role="client">
+            <NouvelleInterventionPage
+              token={session?.token}
+              onLogout={handleLogout}
+            />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/client/interventions"
+        element={
+          <ProtectedRoute session={session} role="client">
+            <InterventionsPage
+              token={session?.token}
+              onLogout={handleLogout}
+            />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/client/interventions/:id"
+        element={
+          <ProtectedRoute session={session} role="client">
+            <DetailInterventionPage
               token={session?.token}
               onLogout={handleLogout}
             />
