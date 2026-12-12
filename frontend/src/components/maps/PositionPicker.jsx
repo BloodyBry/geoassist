@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import {
   CircleMarker,
   MapContainer,
@@ -8,7 +9,7 @@ import {
 import "leaflet/dist/leaflet.css";
 
 function SelectionPosition({ value, onChange, disabled }) {
-  useMapEvents({
+  const map = useMapEvents({
     click(event) {
       if (disabled) return;
 
@@ -21,11 +22,24 @@ function SelectionPosition({ value, onChange, disabled }) {
     },
   });
 
-  if (!value) return null;
+  const longitude = value?.coordinates?.[0];
+  const latitude = value?.coordinates?.[1];
+
+  useEffect(() => {
+    if (longitude === undefined || latitude === undefined) return;
+
+    map.panTo([latitude, longitude], {
+      animate: false,
+    });
+  }, [latitude, longitude, map]);
+
+  if (longitude === undefined || latitude === undefined) {
+    return null;
+  }
 
   return (
     <CircleMarker
-      center={[value.coordinates[1], value.coordinates[0]]}
+      center={[latitude, longitude]}
       radius={9}
       pathOptions={{
         color: "#4338ca",
@@ -41,11 +55,15 @@ export default function PositionPicker({
   onChange,
   disabled = false,
 }) {
+  const centre = value
+    ? [value.coordinates[1], value.coordinates[0]]
+    : [33.5731, -7.5898];
+
   return (
-    <div className="space-y-2">
+    <div>
       <div className="relative z-0 overflow-hidden rounded-lg border border-slate-300">
         <MapContainer
-          center={[33.5731, -7.5898]}
+          center={centre}
           zoom={13}
           scrollWheelZoom={false}
           className="h-80 w-full"
@@ -64,11 +82,17 @@ export default function PositionPicker({
         </MapContainer>
       </div>
 
-      <p className="text-sm text-slate-500">
-        {value
-          ? `Latitude : ${value.coordinates[1].toFixed(5)} · Longitude : ${value.coordinates[0].toFixed(5)}`
-          : "Cliquez sur la carte pour positionner votre site."}
-      </p>
+      {value ? (
+        <p className="mt-3 text-xs text-slate-500">
+          Latitude : {value.coordinates[1].toFixed(5)}
+          {" · "}
+          Longitude : {value.coordinates[0].toFixed(5)}
+        </p>
+      ) : (
+        <p className="mt-3 text-sm text-slate-500">
+          Cliquez sur la carte pour sélectionner une position.
+        </p>
+      )}
     </div>
   );
 }

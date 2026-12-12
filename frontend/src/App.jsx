@@ -14,6 +14,10 @@ import InterventionsPage from "./pages/InterventionsPage.jsx";
 
 import DetailInterventionPage from "./pages/DetailInterventionPage.jsx";
 
+import PositionTechnicienPage from "./pages/PositionTechnicienPage.jsx";
+
+import InterventionsProchesPage from "./pages/InterventionsProchesPage.jsx";
+
 const TOKEN_KEY = "geoassist_token";
 
 function getDelaiExpiration(token) {
@@ -233,6 +237,30 @@ export default function App() {
         element={
           <ProtectedRoute session={session} role="client">
             <DetailInterventionPage
+              token={session?.token}
+              onLogout={handleLogout}
+            />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/technicien/position"
+        element={
+          <ProtectedRoute session={session} role="technicien">
+            <PositionTechnicienPage
+              token={session?.token}
+              onLogout={handleLogout}
+            />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/technicien/proches"
+        element={
+          <ProtectedRoute session={session} role="technicien">
+            <InterventionsProchesPage
               token={session?.token}
               onLogout={handleLogout}
             />

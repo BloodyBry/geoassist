@@ -108,3 +108,40 @@ export async function getIntervention(token, id) {
 
   return data.intervention;
 }
+
+export async function getInterventionsProches(token, rayon) {
+  const query = new URLSearchParams({
+    rayon: String(rayon),
+  });
+
+  let response;
+
+  try {
+    response = await fetch(`${API_URL}/interventions/proches?${query}`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+  } catch {
+    throw new Error(
+      "Impossible de joindre le serveur. Vérifiez votre connexion."
+    );
+  }
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    const error = new Error(
+      data.message || "Impossible de rechercher les interventions."
+    );
+
+    error.status = response.status;
+    throw error;
+  }
+
+  if (!Array.isArray(data.interventions)) {
+    throw new Error("La liste reçue du serveur est invalide.");
+  }
+
+  return data.interventions;
+}

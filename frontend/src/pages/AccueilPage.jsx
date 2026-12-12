@@ -33,16 +33,14 @@ export default function AccueilPage({ user, onLogout }) {
           </span>
         </div>
 
-        {estClient && (
-          <div className="mt-6">
+        <div className="mt-6">
             <Link
-              to="/client/sites"
-              className="block rounded-md bg-indigo-600 px-4 py-3 text-center text-sm font-medium text-white hover:bg-indigo-700"
+                to={estClient ? "/client/sites" : "/technicien/position"}
+                className="block rounded-md bg-indigo-600 px-4 py-3 text-center text-sm font-medium text-white hover:bg-indigo-700"
             >
-              Mes sites
+                {estClient ? "Mes sites" : "Position et disponibilité"}
             </Link>
-          </div>
-        )}
+        </div>
 
         <button
           type="button"
