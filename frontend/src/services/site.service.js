@@ -71,3 +71,54 @@ export async function createSite(token, siteData) {
 
   return data.site;
 }
+
+async function requeteEditionSite(token, id, methode, donnees) {
+  let response;
+
+  try {
+    response = await fetch(
+      `${API_URL}/sites/${encodeURIComponent(id)}`,
+      {
+        method: methode,
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: donnees === undefined
+          ? undefined
+          : JSON.stringify(donnees),
+      }
+    );
+  } catch {
+    throw new Error(
+      methode === "GET"
+        ? "Impossible de charger le site."
+        : "Impossible de confirmer la modification. Consultez votre liste avant de réessayer."
+    );
+  }
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    const error = new Error(
+      data.message || "L’opération sur le site a échoué."
+    );
+
+    error.status = response.status;
+    throw error;
+  }
+
+  if (!data.site?._id) {
+    throw new Error("Les informations reçues sont incomplètes.");
+  }
+
+  return data.site;
+}
+
+export function getSitePourEdition(token, id) {
+  return requeteEditionSite(token, id, "GET");
+}
+
+export function modifierSite(token, id, donnees) {
+  return requeteEditionSite(token, id, "PATCH", donnees);
+}

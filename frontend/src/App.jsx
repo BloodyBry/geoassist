@@ -18,6 +18,10 @@ import PositionTechnicienPage from "./pages/PositionTechnicienPage.jsx";
 
 import InterventionsProchesPage from "./pages/InterventionsProchesPage.jsx";
 
+import MissionsPage from "./pages/MissionsPage.jsx";
+
+import ModifierSitePage from "./pages/ModifierSitePage.jsx";
+
 const TOKEN_KEY = "geoassist_token";
 
 function getDelaiExpiration(token) {
@@ -261,6 +265,43 @@ export default function App() {
         element={
           <ProtectedRoute session={session} role="technicien">
             <InterventionsProchesPage
+              token={session?.token}
+              onLogout={handleLogout}
+            />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/technicien/missions/:id"
+        element={
+          <ProtectedRoute session={session} role="technicien">
+            <DetailInterventionPage
+              token={session?.token}
+              onLogout={handleLogout}
+              role="technicien"
+            />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/technicien/missions"
+        element={
+          <ProtectedRoute session={session} role="technicien">
+            <MissionsPage
+              token={session?.token}
+              onLogout={handleLogout}
+            />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/client/sites/:id/modifier"
+        element={
+          <ProtectedRoute session={session} role="client">
+            <ModifierSitePage
               token={session?.token}
               onLogout={handleLogout}
             />

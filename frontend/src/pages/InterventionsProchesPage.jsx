@@ -1,26 +1,34 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router";
 
 import TechnicienHeader from "../components/layout/TechnicienHeader.jsx";
 import InterventionsMap from "../components/maps/InterventionsMap.jsx";
 
 import { getMe } from "../services/auth.service.js";
-import { getInterventionsProches } from "../services/intervention.service.js";
+
+import {
+  getInterventionsProches,
+  prendreEnCharge,
+} from "../services/intervention.service.js";
 
 export default function InterventionsProchesPage({ token, onLogout }) {
-  const [technicien, setTechnicien] = useState(null);
+  const navigate = useNavigate();
 
+  const [technicien, setTechnicien] = useState(null);
   const [chargement, setChargement] = useState(true);
   const [erreurChargement, setErreurChargement] = useState("");
   const [tentative, setTentative] = useState(0);
 
   const [rayon, setRayon] = useState("5");
-  const [rechercheEnCours, setRechercheEnCours] = useState(false);
+  const [recherche, setRecherche] = useState(null);
   const [erreur, setErreur] = useState("");
 
-  // Contient les résultats et le rayon réellement utilisés
-  // lors de la dernière recherche réussie.
-  const [recherche, setRecherche] = useState(null);
+  const [action, setAction] = useState("");
+  const [priseAVerifier, setPriseAVerifier] = useState("");
+
+  // Le verrou est immédiat : il empêche deux clics rapprochés
+  // de déclencher deux opérations avant le prochain affichage.
+  const verrou = useRef(false);
 
   useEffect(() => {
     let actif = true;
@@ -57,19 +65,57 @@ export default function InterventionsProchesPage({ token, onLogout }) {
     };
   }, [token, tentative, onLogout]);
 
+  const operationEnCours = action !== "";
+  const rechercheEnCours = action === "recherche";
+
+  const positionEnregistree = Boolean(
+    technicien?.localisation && technicien?.datePosition
+  );
+
+  const peutRechercher =
+    technicien?.disponible && positionEnregistree;
+
   function rechargerProfil() {
     setErreurChargement("");
     setChargement(true);
     setTentative((valeur) => valeur + 1);
   }
 
+  async function chargerResultats(rayonRecherche) {
+    const utilisateur = await getMe(token);
+
+    setTechnicien(utilisateur);
+
+    if (!utilisateur.disponible) {
+      throw new Error(
+        "Vous devez vous rendre disponible avant de rechercher."
+      );
+    }
+
+    if (!utilisateur.localisation || !utilisateur.datePosition) {
+      throw new Error(
+        "Vous devez enregistrer votre position avant de rechercher."
+      );
+    }
+
+    const interventions = await getInterventionsProches(
+      token,
+      rayonRecherche
+    );
+
+    setRecherche({
+      rayon: rayonRecherche,
+      position: utilisateur.localisation,
+      interventions,
+    });
+  }
+
   async function rechercher(event) {
     event.preventDefault();
 
-    if (rechercheEnCours) return;
+    if (verrou.current) return;
 
     setErreur("");
-    setRecherche(null);
 
     const rayonNombre = Number(rayon);
 
@@ -82,35 +128,12 @@ export default function InterventionsProchesPage({ token, onLogout }) {
       return;
     }
 
-    setRechercheEnCours(true);
+    verrou.current = true;
+    setAction("recherche");
+    setRecherche(null);
 
     try {
-      const utilisateur = await getMe(token);
-
-      setTechnicien(utilisateur);
-
-      if (!utilisateur.disponible) {
-        throw new Error(
-          "Vous devez vous rendre disponible avant de rechercher."
-        );
-      }
-
-      if (!utilisateur.localisation || !utilisateur.datePosition) {
-        throw new Error(
-          "Vous devez enregistrer votre position avant de rechercher."
-        );
-      }
-
-      const interventions = await getInterventionsProches(
-        token,
-        rayonNombre
-      );
-
-      setRecherche({
-        rayon: rayonNombre,
-        position: utilisateur.localisation,
-        interventions,
-      });
+      await chargerResultats(rayonNombre);
     } catch (error) {
       if (error.status === 401) {
         onLogout();
@@ -121,16 +144,65 @@ export default function InterventionsProchesPage({ token, onLogout }) {
         error.message || "La recherche n’a pas pu être effectuée."
       );
     } finally {
-      setRechercheEnCours(false);
+      verrou.current = false;
+      setAction("");
     }
   }
 
-  const positionEnregistree = Boolean(
-    technicien?.localisation && technicien?.datePosition
-  );
+  async function prendreIntervention(id) {
+    if (verrou.current || !recherche) return;
 
-  const peutRechercher =
-    technicien?.disponible && positionEnregistree;
+    const rayonUtilise = recherche.rayon;
+
+    verrou.current = true;
+    setAction(`prise:${id}`);
+    setErreur("");
+    setPriseAVerifier("");
+
+    try {
+      const intervention = await prendreEnCharge(
+        token,
+        id,
+        rayonUtilise
+      );
+
+      navigate(`/technicien/missions/${intervention._id}`);
+    } catch (error) {
+      if (error.status === 401) {
+        onLogout();
+        return;
+      }
+
+      setErreur(error.message || "La prise en charge a échoué.");
+
+      // Retirer les anciens résultats pour éviter de proposer
+      // des demandes dont l’état a pu changer.
+      setRecherche(null);
+
+      if (!error.status) {
+        // La requête a pu réussir sans que sa confirmation arrive.
+        setPriseAVerifier(id);
+      }
+
+      if (error.status === 409 || error.status === 404) {
+        try {
+          await chargerResultats(rayonUtilise);
+        } catch (actualisationError) {
+          if (actualisationError.status === 401) {
+            onLogout();
+            return;
+          }
+
+          setErreur(
+            `${error.message} Actualisation : ${actualisationError.message}`
+          );
+        }
+      }
+    } finally {
+      verrou.current = false;
+      setAction("");
+    }
+  }
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -191,7 +263,7 @@ export default function InterventionsProchesPage({ token, onLogout }) {
 
             <form
               onSubmit={rechercher}
-              aria-busy={rechercheEnCours}
+              aria-busy={operationEnCours}
               className="mt-6 rounded-xl border border-slate-200 bg-white p-6"
             >
               <div className="flex flex-wrap items-end gap-4">
@@ -212,7 +284,7 @@ export default function InterventionsProchesPage({ token, onLogout }) {
                     required
                     value={rayon}
                     onChange={(event) => setRayon(event.target.value)}
-                    disabled={rechercheEnCours}
+                    disabled={operationEnCours}
                     aria-describedby="aide-rayon"
                     className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100 sm:w-64"
                   />
@@ -220,7 +292,7 @@ export default function InterventionsProchesPage({ token, onLogout }) {
 
                 <button
                   type="submit"
-                  disabled={rechercheEnCours || !peutRechercher}
+                  disabled={operationEnCours || !peutRechercher}
                   className="cursor-pointer rounded-md bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {rechercheEnCours
@@ -235,12 +307,21 @@ export default function InterventionsProchesPage({ token, onLogout }) {
             </form>
 
             {erreur && (
-              <p
+              <div
                 role="alert"
                 className="mt-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
               >
-                {erreur}
-              </p>
+                <p>{erreur}</p>
+
+                {priseAVerifier && (
+                  <Link
+                    to={`/technicien/missions/${priseAVerifier}`}
+                    className="mt-3 inline-block font-medium underline"
+                  >
+                    Vérifier cette prise en charge
+                  </Link>
+                )}
+              </div>
             )}
 
             {rechercheEnCours ? (
@@ -302,6 +383,20 @@ export default function InterventionsProchesPage({ token, onLogout }) {
                                   <p className="mt-3 text-sm font-medium text-indigo-700">
                                     À {intervention.distanceKm.toFixed(2)} km
                                   </p>
+
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      prendreIntervention(intervention._id)
+                                    }
+                                    disabled={operationEnCours}
+                                    className="mt-4 cursor-pointer rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                  >
+                                    {action ===
+                                    `prise:${intervention._id}`
+                                      ? "Prise en charge…"
+                                      : "Prendre en charge"}
+                                  </button>
                                 </div>
                               </div>
                             </li>

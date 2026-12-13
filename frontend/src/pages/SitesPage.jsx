@@ -215,22 +215,32 @@ export default function SitesPage({ token, onLogout }) {
                       </td>
 
                       <td className="px-6 py-4">
-                        {site.secteurId?.actif === true ? (
+                        <div className="flex flex-wrap items-center gap-4">
                           <Link
-                            to={`/client/interventions/nouvelle?siteId=${site._id}`}
+                            to={`/client/sites/${site._id}/modifier`}
                             className="font-medium text-indigo-600 hover:underline"
-                            aria-label={`Signaler une panne pour ${site.nom}`}
+                            aria-label={`Modifier le site ${site.nom}`}
                           >
-                            Signaler une panne
+                            Modifier
                           </Link>
-                        ) : (
-                          <span
-                            className="text-slate-400"
-                            title="Les nouveaux signalements nécessitent un secteur actif."
-                          >
-                            Indisponible
-                          </span>
-                        )}
+
+                          {site.secteurId?.actif === true ? (
+                            <Link
+                              to={`/client/interventions/nouvelle?siteId=${site._id}`}
+                              className="font-medium text-indigo-600 hover:underline"
+                              aria-label={`Signaler une panne pour ${site.nom}`}
+                            >
+                              Signaler une panne
+                            </Link>
+                          ) : (
+                            <span
+                              className="text-slate-400"
+                              title="Les nouveaux signalements nécessitent un secteur actif."
+                            >
+                              Signalement indisponible
+                            </span>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}

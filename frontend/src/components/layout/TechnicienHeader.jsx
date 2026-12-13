@@ -13,6 +13,10 @@ const liens = [
     adresse: "/technicien/proches",
     titre: "Interventions proches",
   },
+  {
+    adresse: "/technicien/missions",
+    titre: "Mes missions",
+  },
 ];
 
 export default function TechnicienHeader({ onLogout }) {

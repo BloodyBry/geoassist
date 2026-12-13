@@ -12,6 +12,8 @@ import interventionRoutes from "./routes/intervention.routes.js";
 
 import technicienRoutes from "./routes/technicien.routes.js";
 
+import noteRoutes from "./routes/note.routes.js";
+
 const app = express();
 
 app.use(cors({
@@ -32,6 +34,7 @@ app.use("/api/sites", siteRoutes);
 
 app.use("/api/secteurs", secteurRoutes);
 
+app.use("/api/interventions", noteRoutes);
 app.use("/api/interventions", interventionRoutes);
 
 app.use("/api/techniciens", technicienRoutes);

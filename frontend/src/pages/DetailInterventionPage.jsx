@@ -4,6 +4,12 @@ import { Link, useParams } from "react-router";
 import ClientHeader from "../components/layout/ClientHeader.jsx";
 import { getIntervention } from "../services/intervention.service.js";
 
+import TechnicienHeader from "../components/layout/TechnicienHeader.jsx";
+
+import ActionsMission from "../components/interventions/ActionsMission.jsx";
+
+import NoteForm from "../components/interventions/NoteForm.jsx";
+
 const STATUTS = {
   a_prendre_en_charge: {
     libelle: "À prendre en charge",
@@ -40,7 +46,11 @@ function afficherDate(valeur) {
   });
 }
 
-export default function DetailInterventionPage({ token, onLogout }) {
+export default function DetailInterventionPage({
+  token,
+  onLogout,
+  role = "client",
+}) {
   const { id } = useParams();
 
   const [intervention, setIntervention] = useState(null);
@@ -91,6 +101,11 @@ export default function DetailInterventionPage({ token, onLogout }) {
     setTentative((valeur) => valeur + 1);
   }
 
+  async function actualiserIntervention() {
+    const resultat = await getIntervention(token, id);
+    setIntervention(resultat);
+  }
+
   const statut = STATUTS[intervention?.statut];
 
   const historique = Array.isArray(intervention?.historique)
@@ -105,14 +120,24 @@ export default function DetailInterventionPage({ token, onLogout }) {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <ClientHeader onLogout={onLogout} />
+      {role === "technicien" ? (
+        <TechnicienHeader onLogout={onLogout} />
+      ) : (
+        <ClientHeader onLogout={onLogout} />
+      )}
 
       <main className="mx-auto max-w-6xl px-4 py-8">
         <Link
-          to="/client/interventions"
+          to={
+            role === "technicien"
+              ? "/technicien/missions"
+              : "/client/interventions"
+          }
           className="text-sm font-medium text-indigo-600 hover:underline"
         >
-          ← Retour à mes interventions
+          {role === "technicien"
+            ? "← Retour à mes missions"
+            : "← Retour à mes interventions"}
         </Link>
 
         {chargement ? (
@@ -142,7 +167,7 @@ export default function DetailInterventionPage({ token, onLogout }) {
             <div className="mb-8 mt-6 flex flex-wrap items-start justify-between gap-4">
               <div>
                 <p className="text-sm text-slate-500">
-                  Détail de votre signalement
+                  Détail de l’intervention
                 </p>
 
                 <h1 className="mt-2 break-words text-2xl font-bold text-slate-900">
@@ -158,6 +183,17 @@ export default function DetailInterventionPage({ token, onLogout }) {
                 {statut?.libelle || intervention.statut}
               </span>
             </div>
+
+            {role === "technicien" && (
+              <div className="mb-6">
+                <ActionsMission
+                  intervention={intervention}
+                  token={token}
+                  onUpdated={actualiserIntervention}
+                  onLogout={onLogout}
+                />
+              </div>
+            )}
 
             <div className="grid items-start gap-6 lg:grid-cols-3">
               <div className="space-y-6 lg:col-span-2">
@@ -240,6 +276,20 @@ export default function DetailInterventionPage({ token, onLogout }) {
                   <h2 className="text-lg font-semibold text-slate-900">
                     Notes de suivi
                   </h2>
+
+                  {intervention.statut !== "terminee" ? (
+                    <NoteForm
+                      interventionId={intervention._id}
+                      token={token}
+                      onUpdated={actualiserIntervention}
+                      onLogout={onLogout}
+                    />
+                  ) : (
+                    <p className="mt-4 text-sm text-slate-500">
+                      Cette intervention est terminée. Les notes restent consultables,
+                      mais aucun nouvel ajout n’est autorisé.
+                    </p>
+                  )}
 
                   {notes.length === 0 ? (
                     <p className="mt-4 text-sm text-slate-500">
