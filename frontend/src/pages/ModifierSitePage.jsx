@@ -134,7 +134,6 @@ export default function ModifierSitePage({ token, onLogout }) {
     }
   }
 
-  // Conserver le secteur actuel dans l’affichage même s’il est inactif.
   const secteursAffiches = [...secteurs];
 
   if (

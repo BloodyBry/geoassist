@@ -137,7 +137,6 @@ export async function searchNearbyInterventions(
 ) {
   await checkTechnicienEligibility(technicien);
 
-  // Attend notamment la création de l'index géospatial.
   await Intervention.init();
 
   return Intervention.aggregate([
@@ -231,7 +230,6 @@ export async function assignIntervention(
   id,
   rayon
 ) {
-  // Attend la création des index, notamment l'index unique.
   await Intervention.init();
 
   await checkTechnicienEligibility(technicien);

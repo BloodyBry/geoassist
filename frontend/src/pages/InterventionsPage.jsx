@@ -91,8 +91,6 @@ export default function InterventionsPage({ token, onLogout }) {
     setSecteurId("");
   }
 
-  // Retrouver les secteurs présents dans les interventions,
-  // en conservant aussi les secteurs devenus inactifs.
   const secteursParId = new Map();
 
   for (const intervention of interventions) {
@@ -107,7 +105,6 @@ export default function InterventionsPage({ token, onLogout }) {
     a.libelle.localeCompare(b.libelle, "fr")
   );
 
-  // Les deux filtres s'appliquent ensemble.
   const interventionsFiltrees = interventions.filter((intervention) => {
     const correspondStatut = !statut || intervention.statut === statut;
 

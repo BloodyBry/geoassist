@@ -26,8 +26,6 @@ export default function InterventionsProchesPage({ token, onLogout }) {
   const [action, setAction] = useState("");
   const [priseAVerifier, setPriseAVerifier] = useState("");
 
-  // Le verrou est immédiat : il empêche deux clics rapprochés
-  // de déclencher deux opérations avant le prochain affichage.
   const verrou = useRef(false);
 
   useEffect(() => {
@@ -175,12 +173,9 @@ export default function InterventionsProchesPage({ token, onLogout }) {
 
       setErreur(error.message || "La prise en charge a échoué.");
 
-      // Retirer les anciens résultats pour éviter de proposer
-      // des demandes dont l’état a pu changer.
       setRecherche(null);
 
       if (!error.status) {
-        // La requête a pu réussir sans que sa confirmation arrive.
         setPriseAVerifier(id);
       }
 

@@ -1,9 +1,22 @@
 import { Link, NavLink } from "react-router";
 
 const liens = [
-  { adresse: "/client", titre: "Accueil" },
-  { adresse: "/client/sites", titre: "Mes sites" },
-  { adresse: "/client/interventions", titre: "Mes interventions" },
+  {
+    adresse: "/client",
+    titre: "Accueil",
+  },
+  {
+    adresse: "/client/sites",
+    titre: "Mes sites",
+  },
+  {
+    adresse: "/client/interventions",
+    titre: "Mes interventions",
+  },
+  {
+    adresse: "/client/statistiques",
+    titre: "Statistiques",
+  },
   {
     adresse: "/client/interventions/nouvelle",
     titre: "Signaler une panne",

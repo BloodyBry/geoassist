@@ -22,6 +22,8 @@ import MissionsPage from "./pages/MissionsPage.jsx";
 
 import ModifierSitePage from "./pages/ModifierSitePage.jsx";
 
+import StatistiquesPage from "./pages/StatistiquesPage.jsx";
+
 const TOKEN_KEY = "geoassist_token";
 
 function getDelaiExpiration(token) {
@@ -302,6 +304,18 @@ export default function App() {
         element={
           <ProtectedRoute session={session} role="client">
             <ModifierSitePage
+              token={session?.token}
+              onLogout={handleLogout}
+            />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/client/statistiques"
+        element={
+          <ProtectedRoute session={session} role="client">
+            <StatistiquesPage
               token={session?.token}
               onLogout={handleLogout}
             />
