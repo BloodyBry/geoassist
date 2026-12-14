@@ -426,3 +426,9 @@ Les fichiers compilés sont générés dans `frontend/dist`.
 | `npm --prefix frontend run dev` | Démarrer l’interface en développement |
 | `npm --prefix backend test` | Exécuter les tests unitaires |
 | `npm --prefix frontend run build` | Compiler le frontend |
+
+## Design & Documentation
+
+- [Figma mockups](https://www.figma.com/design/1vUML4jqGnkhRX4IeZ2TGv/GeoAssist?node-id=0-1)
+- [Class diagram](docs/uml/class-diagram.pdf)
+- [Use case diagram](docs/uml/use-case-diagram.pdf)
